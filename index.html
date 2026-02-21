@@ -65,6 +65,22 @@
             </div>
 
         </section>
+        <section class="add-skill">
+            <h2>Add a New Skill</h2>
+            <form id="add-skill-form">
+                <input type="text" id="skill-title" placeholder="Title" required>
+                <select id="skill-category" required>
+                    <option value="">Select Category</option>
+                    <option value="Programming">Programming</option>
+                    <option value="Music">Music</option>
+                    <option value="Career">Career</option>
+                </select>
+                <input type="number" id="skill-price" placeholder="Price ($/hour)" min="0" required>
+                <input type="text" id="skill-description" placeholder="Description" required>
+                <button type="submit">Add Skill</button>
+            </form>
+            <p id="form-result"></p>
+        </section>
     </main>
     <footer>
         <p>&copy; 2026 Skill Swap</p>
