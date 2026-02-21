@@ -1,9 +1,52 @@
-const skills = [
-    { title: 'Python Tutoring', category: 'Programming', price: 20 },
-    { title: 'Guitar Lessons', category: 'Music', price: 15 },
-    { title: 'Resume Review', category: 'Career', price: 0 },
-    { title: 'Web Development', category: 'Programming', price: 25 }
-];
+let skills = [];
+
+const API_BASE_URL = 'http://localhost:3000/api';
+
+async function fetchSkills() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/skills`);
+        if (!response.ok) {
+            throw new Error('Failed to fetch skills');
+        }
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Error fetching skills:', error);
+        throw error;
+    }
+}
+
+async function createSkill(skillData) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/skills`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(skillData),
+        });
+        if (!response.ok) {
+            throw new Error('Failed to create skill');
+        }
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Error creating skill:', error);
+        throw error;
+    }
+}
+
+window.apiService = { fetchSkills, createSkill };
+
+
+async function initializeApp() {
+    try {
+        skills = await fetchSkills();
+        renderSkills(skills);
+    } catch (error) {
+        console.error('Error loading skills:', error);
+        document.getElementById('skills-container').innerHTML =
+            '<p>Error loading skills. Please try again later.</p>';
+    }
+}
 
 function filterSkillsByCategory(skills, category) {
     if (category === 'All') {
@@ -38,9 +81,9 @@ function calculateTotalCost(hourlyRate, hours) {
 }
 
 function matchSkillsToUser(userNeeds, skills) {
-  return skills.filter(skill => 
-    skill.category === userNeeds.category && skill.price <= userNeeds.maxPrice
-  );
+    return skills.filter(skill =>
+        skill.category === userNeeds.category && skill.price <= userNeeds.maxPrice
+    );
 }
 
 document.getElementById('calculate-btn').addEventListener('click', function () {
@@ -113,4 +156,25 @@ document.getElementById('match-btn').addEventListener('click', function () {
     });
 });
 
-renderSkills(skills);
+document.getElementById('add-skill-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const formResult = document.getElementById('form-result');
+
+    const skillData = {
+        title: document.getElementById('skill-title').value,
+        category: document.getElementById('skill-category').value,
+        price: parseFloat(document.getElementById('skill-price').value),
+        description: document.getElementById('skill-description').value
+    };
+
+    try {
+        await createSkill(skillData);
+        formResult.textContent = 'Skill added successfully!';
+        document.getElementById('add-skill-form').reset();
+        await initializeApp();
+    } catch (error) {
+        formResult.textContent = 'Error adding skill. Please try again.';
+    }
+});
+
+initializeApp();
